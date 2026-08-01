@@ -1,0 +1,25 @@
+{% extends 'exams/base.html' %}
+
+{% block title %}{{ exam.title }} - ExamPortal{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto; text-align: center;">
+    <h1 style="font-size: 2rem; color: #60a5fa; margin-bottom: 1rem;">{{ exam.title }}</h1>
+    
+    <div style="margin-bottom: 2rem; padding: 1.5rem; background: rgba(0,0,0,0.2); border-radius: 8px; text-align: left;">
+        <h3 style="color: var(--text-muted); font-size: 1rem; margin-bottom: 0.5rem;">Instructions:</h3>
+        <p style="margin-bottom: 1rem;">{{ exam.description }}</p>
+        
+        <ul style="list-style: none; color: var(--text-muted);">
+            <li style="margin-bottom: 0.5rem;">⏱ <strong>Duration:</strong> {{ exam.duration_minutes }} minutes</li>
+            <li>📝 <strong>Total Marks:</strong> {{ exam.total_marks }}</li>
+        </ul>
+    </div>
+
+    <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #fca5a5; padding: 1rem; border-radius: 8px; margin-bottom: 2rem; text-align: left; font-size: 0.9rem;">
+        ⚠️ <strong>Important:</strong> Once you start the exam, the timer will begin. If the timer runs out, your exam will be automatically submitted. Do not refresh the page during the exam.
+    </div>
+
+    <a href="{% url 'take_exam' exam.id %}" class="btn btn-primary" style="font-size: 1.1rem; padding: 1rem 3rem;">Start Exam Now</a>
+</div>
+{% endblock %}

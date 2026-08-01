@@ -1,0 +1,35 @@
+{% extends 'exams/base.html' %}
+
+{% block title %}Available Exams - ExamPortal{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h1 style="font-size: 2.5rem; background: linear-gradient(135deg, #60a5fa, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block;">Available Exams</h1>
+    <p class="text-muted">Select an exam below to view details and start your test.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+    {% for exam in exams %}
+    <div class="card" style="display: flex; flex-direction: column;">
+        <h2 style="font-size: 1.25rem;">{{ exam.title }}</h2>
+        <p class="text-muted" style="flex: 1; margin-bottom: 1.5rem;">
+            {{ exam.description|truncatewords:20 }}
+        </p>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; font-size: 0.875rem;">
+            <span style="background: rgba(59, 130, 246, 0.1); color: #60a5fa; padding: 4px 10px; border-radius: 9999px;">
+                ⏱ {{ exam.duration_minutes }} mins
+            </span>
+            <span style="background: rgba(167, 139, 250, 0.1); color: #a78bfa; padding: 4px 10px; border-radius: 9999px;">
+                📝 {{ exam.total_marks }} marks
+            </span>
+        </div>
+        <a href="{% url 'exam_detail' exam.id %}" class="btn btn-primary" style="text-align: center;">View Details</a>
+    </div>
+    {% empty %}
+    <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 4rem 2rem;">
+        <h3 class="text-muted">No exams are currently available.</h3>
+        <p class="text-muted">Please check back later.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

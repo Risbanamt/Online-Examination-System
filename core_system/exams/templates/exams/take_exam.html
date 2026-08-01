@@ -1,0 +1,137 @@
+{% extends 'exams/base.html' %}
+
+{% block title %}Taking Exam - {{ exam.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .timer-bar {
+        position: sticky;
+        top: 70px;
+        background: var(--surface-color);
+        padding: 1rem;
+        border-radius: 8px;
+        border: 1px solid var(--primary-color);
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 90;
+        box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2);
+    }
+    .time-left {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
+    }
+    .time-warning {
+        color: var(--danger-color);
+        border-color: var(--danger-color);
+        box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.2);
+    }
+    .question-card {
+        margin-bottom: 1.5rem;
+    }
+    .choice-label {
+        display: block;
+        padding: 1rem;
+        background: rgba(0,0,0,0.1);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .choice-label:hover {
+        background: rgba(255,255,255,0.05);
+        border-color: var(--text-muted);
+    }
+    input[type="radio"]:checked + .choice-text {
+        color: var(--primary-color);
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="timer-bar" id="timerBar">
+    <div>
+        <h2 style="margin:0; font-size: 1.1rem;">{{ exam.title }}</h2>
+        <small class="text-muted">Total Marks: {{ exam.total_marks }}</small>
+    </div>
+    <div class="time-left" id="timeLeft">
+        --:--
+    </div>
+</div>
+
+<form method="post" id="examForm">
+    {% csrf_token %}
+    
+    {% for q in questions %}
+    <div class="card question-card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+            <h3 style="font-size: 1.1rem; margin: 0;">{{ forloop.counter }}. {{ q.text }}</h3>
+            <span style="background: rgba(167, 139, 250, 0.1); color: #a78bfa; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; white-space: nowrap; margin-left: 1rem;">
+                {{ q.marks }} marks
+            </span>
+        </div>
+        
+        {% if q.question_type == 'MCQ' %}
+            <div class="choices">
+                {% for choice in q.choices.all %}
+                <label class="choice-label">
+                    <input type="radio" name="question_{{ q.id }}" value="{{ choice.id }}" style="margin-right: 0.5rem;">
+                    <span class="choice-text">{{ choice.text }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        {% else %}
+            <textarea name="question_{{ q.id }}" rows="5" style="width: 100%; padding: 1rem; background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 8px; font-family: inherit; resize: vertical;" placeholder="Type your answer here..."></textarea>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    <div style="text-align: right; margin-top: 2rem;">
+        <button type="submit" class="btn btn-primary" id="submitBtn">Submit Exam</button>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Timer Logic
+    const durationMinutes = {{ exam.duration_minutes }};
+    const endTime = new Date().getTime() + durationMinutes * 60 * 1000;
+    
+    const timeDisplay = document.getElementById('timeLeft');
+    const timerBar = document.getElementById('timerBar');
+    const examForm = document.getElementById('examForm');
+    
+    const timer = setInterval(function() {
+        const now = new Date().getTime();
+        const distance = endTime - now;
+        
+        if (distance <= 0) {
+            clearInterval(timer);
+            timeDisplay.innerHTML = "00:00";
+            timeDisplay.classList.add('time-warning');
+            timerBar.classList.add('time-warning');
+            
+            // Auto submit
+            alert("Time is up! Submitting your exam automatically.");
+            examForm.submit();
+            return;
+        }
+        
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+        
+        timeDisplay.innerHTML = (minutes < 10 ? "0" : "") + minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+        
+        if (distance < 60000) { // less than 1 minute
+            timeDisplay.classList.add('time-warning');
+            timerBar.classList.add('time-warning');
+        }
+    }, 1000);
+</script>
+{% endblock %}
