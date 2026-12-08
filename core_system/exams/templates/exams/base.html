@@ -7,17 +7,19 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #0f172a; /* Slate 900 */
-            --surface-color: #1e293b; /* Slate 800 */
-            --primary-color: #3b82f6; /* Blue 500 */
-            --primary-hover: #2563eb; /* Blue 600 */
-            --text-main: #f8fafc; /* Slate 50 */
-            --text-muted: #cbd5e1; /* Slate 300 */
-            --border-color: #334155; /* Slate 700 */
-            --success-color: #10b981; /* Emerald 500 */
-            --danger-color: #ef4444; /* Red 500 */
+            --bg-color: #0f172a;
+            --surface-color: #1e293b;
+            --surface-hover: #273549;
+            --primary-color: #3b82f6;
+            --primary-hover: #2563eb;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --border-color: #334155;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
         }
-        
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -35,7 +37,7 @@
         }
 
         .navbar {
-            background-color: rgba(30, 41, 59, 0.8);
+            background-color: rgba(30, 41, 59, 0.85);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border-color);
             padding: 1rem 2rem;
@@ -45,6 +47,8 @@
             position: sticky;
             top: 0;
             z-index: 100;
+            gap: 1rem;
+            flex-wrap: wrap;
         }
 
         .navbar-brand {
@@ -57,10 +61,16 @@
             -webkit-text-fill-color: transparent;
         }
 
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+        }
+
         .nav-links a {
             color: var(--text-muted);
             text-decoration: none;
-            margin-left: 1.5rem;
             font-weight: 500;
             transition: color 0.2s;
         }
@@ -71,7 +81,7 @@
 
         .container {
             flex: 1;
-            max-width: 1000px;
+            max-width: 1100px;
             margin: 0 auto;
             padding: 2rem;
             width: 100%;
@@ -82,32 +92,36 @@
             border-radius: 16px;
             padding: 2rem;
             border: 1px solid var(--border-color);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
             margin-bottom: 1.5rem;
             transition: transform 0.2s, box-shadow 0.2s;
         }
 
-        .card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-        }
-
         .btn {
-            display: inline-block;
-            padding: 0.75rem 1.5rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.65rem 1.25rem;
             border-radius: 8px;
             font-weight: 600;
             text-decoration: none;
             cursor: pointer;
             transition: all 0.2s ease;
             border: none;
-            font-size: 1rem;
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.85rem;
+            font-size: 0.85rem;
         }
 
         .btn-primary {
             background-color: var(--primary-color);
             color: white;
-            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.5);
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.35);
         }
 
         .btn-primary:hover {
@@ -115,11 +129,139 @@
             transform: translateY(-1px);
         }
 
-        h1, h2, h3 {
-            margin-bottom: 1rem;
+        .btn-secondary {
+            background-color: #334155;
             color: var(--text-main);
         }
-        
+
+        .btn-secondary:hover {
+            background-color: #475569;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: #06281e;
+        }
+
+        .btn-success:hover {
+            filter: brightness(1.1);
+        }
+
+        .btn-danger {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+
+        .btn-danger:hover {
+            background-color: rgba(239, 68, 68, 0.28);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.45rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.65rem;
+            border-radius: 9999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .badge-blue {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+        }
+
+        .badge-purple {
+            background: rgba(167, 139, 250, 0.15);
+            color: #a78bfa;
+        }
+
+        .badge-green {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+        }
+
+        .badge-amber {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+        }
+
+        .alert {
+            padding: 0.9rem 1.25rem;
+            border-radius: 10px;
+            margin-bottom: 1.25rem;
+            font-size: 0.95rem;
+            border: 1px solid transparent;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.12);
+            border-color: rgba(16, 185, 129, 0.35);
+            color: #6ee7b7;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.12);
+            border-color: rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+        }
+
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table.data-table th,
+        table.data-table td {
+            padding: 0.85rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        table.data-table th {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        table.data-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        h1, h2, h3 {
+            margin-bottom: 0.75rem;
+            color: var(--text-main);
+        }
+
         .text-muted {
             color: var(--text-muted);
         }
@@ -130,18 +272,29 @@
     <nav class="navbar">
         <a href="{% url 'exam_list' %}" class="navbar-brand">ExamPortal</a>
         <div class="nav-links">
+            <a href="{% url 'exam_list' %}">Exams</a>
             {% if user.is_authenticated %}
-                <span>Welcome, {{ user.username }}</span>
-                {% if user.is_staff or user.is_question_provider %}
-                    <a href="/admin/">Admin Panel</a>
+                {% if user.is_superuser or user.is_staff or user.is_question_provider %}
+                    <a href="{% url 'principal_dashboard' %}" style="color: #60a5fa;">Principal Dashboard</a>
+                    <a href="/admin/">Admin</a>
                 {% endif %}
+                <span class="text-muted" style="font-size: 0.9rem;">Hi, <strong>{{ user.username }}</strong></span>
+                <a href="{% url 'logout' %}" class="btn btn-secondary btn-sm">Logout</a>
             {% else %}
-                <a href="/admin/login/?next=/">Login</a>
+                <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Login</a>
             {% endif %}
         </div>
     </nav>
 
     <main class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
         {% block content %}{% endblock %}
     </main>
 

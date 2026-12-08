@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import User, Exam, Question, Choice, Submission
+from .models import User, Exam, Question, Choice, Submission, StudentAnswer
 
 class CustomUserAdmin(UserAdmin):
     model = User
@@ -25,11 +25,12 @@ class ExamAdmin(admin.ModelAdmin):
     list_display = ('title', 'duration_minutes', 'total_marks', 'created_at')
 
 class SubmissionAdmin(admin.ModelAdmin):
-    list_display = ('user', 'exam', 'score', 'is_completed', 'submitted_at')
-    list_filter = ('exam', 'is_completed')
+    list_display = ('user', 'exam', 'score', 'is_completed', 'is_evaluated', 'submitted_at')
+    list_filter = ('exam', 'is_completed', 'is_evaluated')
 
 admin.site.register(User, CustomUserAdmin)
 admin.site.register(Exam, ExamAdmin)
 admin.site.register(Question, QuestionAdmin)
 admin.site.register(Choice)
 admin.site.register(Submission, SubmissionAdmin)
+admin.site.register(StudentAnswer)

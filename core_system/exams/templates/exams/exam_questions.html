@@ -1,0 +1,131 @@
+{% extends 'exams/base.html' %}
+
+{% block title %}Manage Questions - {{ exam.title }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <a href="{% url 'principal_dashboard' %}" class="text-muted" style="text-decoration: none;">&larr; Back to Principal Dashboard</a>
+        <h1 style="font-size: 1.9rem; margin-top: 0.4rem; margin-bottom: 0.2rem;">{{ exam.title }} — Questions</h1>
+        <p class="text-muted">Add, edit, delete, or bulk-upload questions for this exam.</p>
+    </div>
+    <a href="{% url 'exam_attendees' exam.id %}" class="btn btn-success">View Attendees & Evaluate</a>
+</div>
+
+<div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; align-items: start;">
+    <!-- Add Single Question -->
+    <div class="card">
+        <h2 style="font-size: 1.25rem; margin-bottom: 1rem;">+ Add New Question</h2>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_single">
+
+            <div class="form-group">
+                <label class="form-label" for="text">Question Text</label>
+                <textarea id="text" name="text" rows="3" class="form-control" required placeholder="Enter the question..."></textarea>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label class="form-label" for="question_type">Question Type</label>
+                    <select id="question_type" name="question_type" class="form-control" onchange="toggleChoices()">
+                        <option value="MCQ">Multiple Choice (MCQ)</option>
+                        <option value="DESC">Descriptive</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="marks">Marks</label>
+                    <input type="number" id="marks" name="marks" min="1" value="5" class="form-control" required>
+                </div>
+            </div>
+
+            <div id="mcqChoicesSection" style="background: rgba(15, 23, 42, 0.45); padding: 1rem; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 1.25rem;">
+                <p class="form-label" style="margin-bottom: 0.75rem;">Options (Select the radio button next to the correct answer)</p>
+                {% for i in "1234" %}
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.65rem;">
+                    <input type="radio" name="correct_choice" value="{{ i }}" {% if i == "1" %}checked{% endif %} title="Mark as correct answer">
+                    <input type="text" name="choice_{{ i }}" class="form-control" placeholder="Option {{ i }}">
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-primary">Add Question</button>
+        </form>
+    </div>
+
+    <!-- Bulk CSV Upload -->
+    <div class="card">
+        <h2 style="font-size: 1.25rem; margin-bottom: 0.75rem;">Upload Questions (CSV)</h2>
+        <p class="text-muted" style="font-size: 0.88rem; margin-bottom: 1rem;">
+            Upload a <code>.csv</code> file with the following columns:
+        </p>
+        <div style="background: rgba(15, 23, 42, 0.7); padding: 0.85rem; border-radius: 8px; font-size: 0.8rem; color: #93c5fd; margin-bottom: 1.25rem; overflow-x: auto;">
+            <code>question,type,marks,option1,option2,option3,option4,correct</code><br>
+            <span class="text-muted">Example:</span><br>
+            <code>"What is 2+2?",MCQ,5,3,4,5,6,2</code><br>
+            <code>"Define gravity.",DESC,10,,,,,</code>
+        </div>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="upload_csv">
+            <div class="form-group">
+                <label class="form-label" for="csv_file">Select CSV File</label>
+                <input type="file" id="csv_file" name="csv_file" accept=".csv" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-secondary" style="width: 100%;">Upload CSV</button>
+        </form>
+    </div>
+</div>
+
+<!-- Existing Questions List -->
+<div class="card">
+    <h2 style="font-size: 1.3rem; margin-bottom: 1rem;">Existing Questions ({{ questions.count }})</h2>
+
+    {% for q in questions %}
+    <div style="padding: 1.25rem; background: rgba(15, 23, 42, 0.45); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+            <div style="flex: 1;">
+                <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem;">
+                    <span class="badge {% if q.question_type == 'MCQ' %}badge-blue{% else %}badge-purple{% endif %}">
+                        {{ q.get_question_type_display }}
+                    </span>
+                    <span class="badge badge-green">{{ q.marks }} marks</span>
+                </div>
+                <h3 style="font-size: 1.05rem; margin-bottom: 0.5rem;">{{ forloop.counter }}. {{ q.text }}</h3>
+
+                {% if q.question_type == 'MCQ' %}
+                <ul style="list-style: none; padding-left: 0.25rem; font-size: 0.9rem;">
+                    {% for c in q.choices.all %}
+                    <li style="margin-bottom: 0.25rem; color: {% if c.is_correct %}#34d399{% else %}var(--text-muted){% endif %};">
+                        {% if c.is_correct %}&#10003;{% else %}&#9675;{% endif %} {{ c.text }}
+                        {% if c.is_correct %}<strong style="font-size: 0.8rem;">(Correct)</strong>{% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            <div style="display: flex; gap: 0.5rem;">
+                <a href="{% url 'question_edit' q.id %}" class="btn btn-secondary btn-sm">Edit</a>
+                <form method="post" action="{% url 'question_delete' q.id %}" onsubmit="return confirm('Delete this question?');" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">No questions added to this exam yet. Use the form above to add or upload questions.</p>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleChoices() {
+        const typeSelect = document.getElementById('question_type');
+        const choicesSection = document.getElementById('mcqChoicesSection');
+        choicesSection.style.display = typeSelect.value === 'MCQ' ? 'block' : 'none';
+    }
+</script>
+{% endblock %}

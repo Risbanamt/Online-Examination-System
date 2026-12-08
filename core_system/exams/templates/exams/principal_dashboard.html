@@ -1,0 +1,122 @@
+{% extends 'exams/base.html' %}
+
+{% block title %}Principal Dashboard - ExamPortal{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+    <div>
+        <h1 style="font-size: 2.2rem; background: linear-gradient(135deg, #60a5fa, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.25rem;">
+            Principal Dashboard
+        </h1>
+        <p class="text-muted">Manage exams, upload questions, view attendees, and evaluate answers.</p>
+    </div>
+    <a href="{% url 'exam_create' %}" class="btn btn-primary">+ Create New Exam</a>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+    <div class="card" style="padding: 1.35rem; margin-bottom: 0;">
+        <div class="text-muted" style="font-size: 0.85rem;">Total Exams</div>
+        <div style="font-size: 2rem; font-weight: 700; color: #60a5fa;">{{ total_exams }}</div>
+    </div>
+    <div class="card" style="padding: 1.35rem; margin-bottom: 0;">
+        <div class="text-muted" style="font-size: 0.85rem;">Total Questions</div>
+        <div style="font-size: 2rem; font-weight: 700; color: #a78bfa;">{{ total_questions }}</div>
+    </div>
+    <div class="card" style="padding: 1.35rem; margin-bottom: 0;">
+        <div class="text-muted" style="font-size: 0.85rem;">Total Attendees</div>
+        <div style="font-size: 2rem; font-weight: 700; color: #34d399;">{{ total_submissions }}</div>
+    </div>
+    <div class="card" style="padding: 1.35rem; margin-bottom: 0;">
+        <div class="text-muted" style="font-size: 0.85rem;">Pending Evaluation</div>
+        <div style="font-size: 2rem; font-weight: 700; color: #fbbf24;">{{ pending_evaluations }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2 style="font-size: 1.3rem; margin-bottom: 1rem;">Your Exams</h2>
+    {% if exams %}
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Exam Title</th>
+                    <th>Duration</th>
+                    <th>Total Marks</th>
+                    <th>Questions</th>
+                    <th>Attendees</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for exam in exams %}
+                <tr>
+                    <td><strong>{{ exam.title }}</strong></td>
+                    <td>{{ exam.duration_minutes }} mins</td>
+                    <td>{{ exam.total_marks }}</td>
+                    <td><span class="badge badge-purple">{{ exam.question_count }}</span></td>
+                    <td><span class="badge badge-blue">{{ exam.submission_count }}</span></td>
+                    <td>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <a href="{% url 'exam_questions' exam.id %}" class="btn btn-primary btn-sm">Questions</a>
+                            <a href="{% url 'exam_attendees' exam.id %}" class="btn btn-success btn-sm">Attendees & Evaluate</a>
+                            <a href="{% url 'exam_edit' exam.id %}" class="btn btn-secondary btn-sm">Edit</a>
+                            <form method="post" action="{% url 'exam_delete' exam.id %}" onsubmit="return confirm('Delete exam {{ exam.title }} and all its questions?');" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No exams created yet. Click "Create New Exam" to get started.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2 style="font-size: 1.3rem; margin-bottom: 1rem;">Recent Exam Submissions</h2>
+    {% if recent_submissions %}
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Exam</th>
+                    <th>Submitted At</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in recent_submissions %}
+                <tr>
+                    <td><strong>{{ sub.user.username }}</strong></td>
+                    <td>{{ sub.exam.title }}</td>
+                    <td class="text-muted" style="font-size: 0.88rem;">{{ sub.submitted_at|date:"M d, Y H:i" }}</td>
+                    <td>{{ sub.score }} / {{ sub.exam.total_marks }}</td>
+                    <td>
+                        {% if sub.is_evaluated %}
+                            <span class="badge badge-green">Evaluated</span>
+                        {% else %}
+                            <span class="badge badge-amber">Pending Evaluation</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'evaluate_submission' sub.id %}" class="btn btn-secondary btn-sm">
+                            {% if sub.is_evaluated %}Review{% else %}Evaluate{% endif %}
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No students have submitted any exams yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

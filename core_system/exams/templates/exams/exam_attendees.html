@@ -1,0 +1,62 @@
+{% extends 'exams/base.html' %}
+
+{% block title %}Attendees - {{ exam.title }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <a href="{% url 'principal_dashboard' %}" class="text-muted" style="text-decoration: none;">&larr; Back to Principal Dashboard</a>
+        <h1 style="font-size: 1.9rem; margin-top: 0.4rem; margin-bottom: 0.2rem;">{{ exam.title }} — Attendees</h1>
+        <p class="text-muted">View all students who attended this exam and evaluate their answers.</p>
+    </div>
+    <a href="{% url 'exam_questions' exam.id %}" class="btn btn-secondary">Manage Questions</a>
+</div>
+
+<div class="card">
+    {% if submissions %}
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>Email</th>
+                    <th>Submitted At</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in submissions %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><strong>{{ sub.user.username }}</strong></td>
+                    <td class="text-muted">{{ sub.user.email|default:"—" }}</td>
+                    <td class="text-muted" style="font-size: 0.88rem;">{{ sub.submitted_at|date:"M d, Y H:i" }}</td>
+                    <td><strong>{{ sub.score }}</strong> / {{ exam.total_marks }}</td>
+                    <td>
+                        {% if sub.is_evaluated %}
+                            <span class="badge badge-green">Evaluated</span>
+                        {% else %}
+                            <span class="badge badge-amber">Pending Evaluation</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'evaluate_submission' sub.id %}" class="btn {% if sub.is_evaluated %}btn-secondary{% else %}btn-primary{% endif %} btn-sm">
+                            {% if sub.is_evaluated %}Review / Edit Marks{% else %}Evaluate Now{% endif %}
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 3rem 1rem;">
+        <h3 class="text-muted">No students have attended this exam yet.</h3>
+        <p class="text-muted">Once students submit this exam, they will appear here for evaluation.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'exams/base.html' %}
+
+{% block title %}Evaluate Submission - {{ submission.user.username }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1.5rem;">
+    <a href="{% url 'exam_attendees' submission.exam.id %}" class="text-muted" style="text-decoration: none;">
+        &larr; Back to {{ submission.exam.title }} Attendees
+    </a>
+</div>
+
+<div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <h1 style="font-size: 1.65rem; margin-bottom: 0.25rem;">Evaluate: {{ submission.user.username }}</h1>
+        <p class="text-muted">
+            Exam: <strong>{{ submission.exam.title }}</strong> &bull;
+            Submitted: {{ submission.submitted_at|date:"M d, Y H:i" }}
+        </p>
+    </div>
+    <div style="text-align: right;">
+        <div class="text-muted" style="font-size: 0.85rem;">Current Total Score</div>
+        <div style="font-size: 1.75rem; font-weight: 700; color: #34d399;">
+            {{ submission.score }} / {{ submission.exam.total_marks }}
+        </div>
+    </div>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    {% for ans in answers %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.75rem;">
+            <div>
+                <span class="badge {% if ans.question.question_type == 'MCQ' %}badge-blue{% else %}badge-purple{% endif %}" style="margin-bottom: 0.4rem;">
+                    {{ ans.question.get_question_type_display }}
+                </span>
+                <h3 style="font-size: 1.1rem; margin: 0;">{{ forloop.counter }}. {{ ans.question.text }}</h3>
+            </div>
+            <span class="badge badge-green" style="white-space: nowrap;">Max: {{ ans.question.marks }} marks</span>
+        </div>
+
+        {% if ans.question.question_type == 'MCQ' %}
+            <div style="background: rgba(15, 23, 42, 0.45); padding: 1rem; border-radius: 10px; border: 1px solid var(--border-color);">
+                <p style="margin-bottom: 0.35rem;">
+                    <strong>Student Selected:</strong>
+                    {% if ans.selected_choice %}
+                        <span style="color: {% if ans.selected_choice.is_correct %}#34d399{% else %}#fca5a5{% endif %};">
+                            {{ ans.selected_choice.text }}
+                            {% if ans.selected_choice.is_correct %}(Correct){% else %}(Incorrect){% endif %}
+                        </span>
+                    {% else %}
+                        <span class="text-muted">No answer selected</span>
+                    {% endif %}
+                </p>
+                <p class="text-muted" style="font-size: 0.9rem;">
+                    Auto-graded Marks: <strong>{{ ans.marks_awarded }} / {{ ans.question.marks }}</strong>
+                </p>
+            </div>
+        {% else %}
+            <div style="background: rgba(15, 23, 42, 0.45); padding: 1rem; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 1rem;">
+                <div class="text-muted" style="font-size: 0.85rem; margin-bottom: 0.35rem;">Student's Descriptive Answer:</div>
+                <p style="white-space: pre-wrap;">{{ ans.descriptive_answer|default:"(No answer provided)" }}</p>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <label class="form-label" for="marks_{{ ans.id }}" style="margin: 0;">Award Marks (0 to {{ ans.question.marks }}):</label>
+                <input type="number" id="marks_{{ ans.id }}" name="marks_{{ ans.id }}"
+                       min="0" max="{{ ans.question.marks }}" value="{{ ans.marks_awarded }}"
+                       class="form-control" style="width: 110px;">
+            </div>
+        {% endif %}
+    </div>
+    {% empty %}
+    <div class="card">
+        <p class="text-muted">No recorded question answers found for this submission.</p>
+    </div>
+    {% endfor %}
+
+    {% if answers %}
+    <div style="text-align: right; margin-top: 1rem;">
+        <button type="submit" class="btn btn-primary" style="padding: 0.85rem 2rem; font-size: 1rem;">
+            Save Evaluation
+        </button>
+    </div>
+    {% endif %}
+</form>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'exams/base.html' %}
+
+{% block title %}Edit Question - {{ exam.title }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1.5rem;">
+    <a href="{% url 'exam_questions' exam.id %}" class="text-muted" style="text-decoration: none;">&larr; Back to {{ exam.title }} Questions</a>
+</div>
+
+<div class="card" style="max-width: 700px; margin: 0 auto;">
+    <h1 style="font-size: 1.75rem; margin-bottom: 1.5rem;">Edit Question</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label class="form-label" for="text">Question Text</label>
+            <textarea id="text" name="text" rows="3" class="form-control" required>{{ question.text }}</textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+                <label class="form-label" for="question_type">Question Type</label>
+                <select id="question_type" name="question_type" class="form-control" onchange="toggleChoices()">
+                    <option value="MCQ" {% if question.question_type == 'MCQ' %}selected{% endif %}>Multiple Choice (MCQ)</option>
+                    <option value="DESC" {% if question.question_type == 'DESC' %}selected{% endif %}>Descriptive</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="marks">Marks</label>
+                <input type="number" id="marks" name="marks" min="1" value="{{ question.marks }}" class="form-control" required>
+            </div>
+        </div>
+
+        <div id="mcqChoicesSection" style="background: rgba(15, 23, 42, 0.45); padding: 1rem; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 1.25rem; {% if question.question_type == 'DESC' %}display: none;{% endif %}">
+            <p class="form-label" style="margin-bottom: 0.75rem;">Options (Select the radio button next to the correct answer)</p>
+            {% for slot in choice_slots %}
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.65rem;">
+                <input type="radio" name="correct_choice" value="{{ slot.index }}" {% if slot.is_correct %}checked{% endif %}>
+                <input type="text" name="choice_{{ slot.index }}" class="form-control" value="{{ slot.text }}" placeholder="Option {{ slot.index }}">
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a href="{% url 'exam_questions' exam.id %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleChoices() {
+        const typeSelect = document.getElementById('question_type');
+        const choicesSection = document.getElementById('mcqChoicesSection');
+        choicesSection.style.display = typeSelect.value === 'MCQ' ? 'block' : 'none';
+    }
+</script>
+{% endblock %}
